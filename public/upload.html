@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Upload Files - AWS S3 Manager</title>
+        <link rel="stylesheet" href="/css/styles.css" />
+    </head>
+    <body>
+        <div class="container">
+            <header>
+                <h1>📤 Upload Files to S3</h1>
+                <nav>
+                    <a href="/" class="btn btn-secondary">Gallery</a>
+                    <a href="/upload" class="btn btn-primary">Upload Files</a>
+                </nav>
+            </header>
+
+            <main>
+                <div class="upload-section">
+                    <div id="drop-zone" class="drop-zone">
+                        <div class="drop-zone-content">
+                            <div class="upload-icon">📁</div>
+                            <h2>Drag & Drop Files Here</h2>
+                            <p>or</p>
+                            <label for="file-input" class="btn btn-primary">
+                                Browse Files
+                            </label>
+                            <input
+                                type="file"
+                                id="file-input"
+                                accept="image/*,.pdf,.doc,.docx"
+                                multiple
+                                style="display: none"
+                            />
+                            <p class="upload-hint">
+                                Supported formats: JPEG, PNG, GIF, WebP, PDF,
+                                DOC, DOCX (Max 10MB per file)
+                            </p>
+                        </div>
+                    </div>
+
+                    <div
+                        id="preview-section"
+                        class="preview-section"
+                        style="display: none"
+                    >
+                        <h3>Selected Files</h3>
+                        <div
+                            id="preview-container"
+                            class="preview-container"
+                        ></div>
+                        <div class="upload-actions">
+                            <button
+                                id="clear-all-btn"
+                                class="btn btn-secondary"
+                            >
+                                Clear All
+                            </button>
+                            <button id="upload-btn" class="btn btn-primary">
+                                Upload All
+                            </button>
+                        </div>
+                    </div>
+
+                    <div
+                        id="upload-progress"
+                        class="upload-progress"
+                        style="display: none"
+                    >
+                        <h3>Uploading...</h3>
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                        <p id="progress-text">0 of 0 uploaded</p>
+                    </div>
+
+                    <div
+                        id="upload-results"
+                        class="upload-results"
+                        style="display: none"
+                    >
+                        <h3>Upload Complete!</h3>
+                        <div id="results-container"></div>
+                        <div class="result-actions">
+                            <button
+                                id="upload-more-btn"
+                                class="btn btn-secondary"
+                            >
+                                Upload More
+                            </button>
+                            <a href="/" class="btn btn-primary">View Gallery</a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <script>
+            let selectedFiles = [];
+            const dropZone = document.getElementById("drop-zone");
+            const fileInput = document.getElementById("file-input");
+            const previewSection = document.getElementById("preview-section");
+            const previewContainer =
+                document.getElementById("preview-container");
+            const uploadBtn = document.getElementById("upload-btn");
+            const clearAllBtn = document.getElementById("clear-all-btn");
+            const uploadProgress = document.getElementById("upload-progress");
+            const uploadResults = document.getElementById("upload-results");
+
+            ["dragenter", "dragover", "dragleave", "drop"].forEach(
+                (eventName) => {
+                    dropZone.addEventListener(
+                        eventName,
+                        preventDefaults,
+                        false,
+                    );
+                    document.body.addEventListener(
+                        eventName,
+                        preventDefaults,
+                        false,
+                    );
+                },
+            );
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ["dragenter", "dragover"].forEach((eventName) => {
+                dropZone.addEventListener(
+                    eventName,
+                    () => {
+                        dropZone.classList.add("drag-over");
+                    },
+                    false,
+                );
+            });
+
+            ["dragleave", "drop"].forEach((eventName) => {
+                dropZone.addEventListener(
+                    eventName,
+                    () => {
+                        dropZone.classList.remove("drag-over");
+                    },
+                    false,
+                );
+            });
+
+            dropZone.addEventListener(
+                "drop",
+                (e) => {
+                    const files = e.dataTransfer.files;
+                    handleFiles(files);
+                },
+                false,
+            );
+
+            fileInput.addEventListener("change", (e) => {
+                const files = e.target.files;
+                handleFiles(files);
+            });
+
+            function handleFiles(files) {
+                const validFiles = Array.from(files).filter((file) => {
+                    const validTypes = [
+                        "image/jpeg",
+                        "image/jpg",
+                        "image/png",
+                        "image/gif",
+                        "image/webp",
+                        "application/pdf",
+                        "application/msword",
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    ];
+                    const maxSize = 10 * 1024 * 1024;
+
+                    if (!validTypes.includes(file.type)) {
+                        showNotification(
+                            "❌ " + file.name + " is not a valid file format",
+                            "error",
+                        );
+                        return false;
+                    }
+
+                    if (file.size > maxSize) {
+                        showNotification(
+                            "❌ " + file.name + " exceeds 10MB limit",
+                            "error",
+                        );
+                        return false;
+                    }
+
+                    return true;
+                });
+
+                if (validFiles.length > 0) {
+                    selectedFiles = [...selectedFiles, ...validFiles];
+                    displayPreviews();
+                }
+
+                fileInput.value = "";
+            }
+
+            function displayPreviews() {
+                previewContainer.innerHTML = "";
+                previewSection.style.display = "block";
+
+                selectedFiles.forEach((file, index) => {
+                    const previewCard = document.createElement("div");
+                    previewCard.className = "preview-card";
+
+                    const isImage = file.type.startsWith("image/");
+                    let previewContent = "";
+
+                    if (isImage) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const img =
+                                previewCard.querySelector(".preview-image");
+                            if (img) {
+                                img.src = e.target.result;
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                        previewContent = `<img class="preview-image" src="" alt="${file.name}">`;
+                    } else {
+                        let icon = "📄";
+                        const extension = file.name
+                            .split(".")
+                            .pop()
+                            .toLowerCase();
+                        if (extension === "pdf") {
+                            icon = "📕";
+                        } else if (
+                            extension === "doc" ||
+                            extension === "docx"
+                        ) {
+                            icon = "📘";
+                        }
+                        previewContent = `
+                            <div class="file-preview-icon">
+                                <div class="file-preview-symbol">${icon}</div>
+                                <div class="file-preview-ext">.${extension}</div>
+                            </div>
+                        `;
+                    }
+
+                    previewCard.innerHTML = `
+                        ${previewContent}
+                        <div class="preview-info">
+                            <p class="preview-name" title="${file.name}">${file.name}</p>
+                            <p class="preview-size">${formatFileSize(file.size)}</p>
+                        </div>
+                        <button class="btn-remove" onclick="removeFile(${index})">✕</button>
+                    `;
+                    previewContainer.appendChild(previewCard);
+                });
+            }
+
+            function removeFile(index) {
+                selectedFiles.splice(index, 1);
+                if (selectedFiles.length === 0) {
+                    previewSection.style.display = "none";
+                } else {
+                    displayPreviews();
+                }
+            }
+
+            clearAllBtn.addEventListener("click", () => {
+                selectedFiles = [];
+                previewSection.style.display = "none";
+                previewContainer.innerHTML = "";
+            });
+
+            uploadBtn.addEventListener("click", async () => {
+                if (selectedFiles.length === 0) return;
+
+                previewSection.style.display = "none";
+                uploadProgress.style.display = "block";
+                uploadResults.style.display = "none";
+
+                const progressFill = document.getElementById("progress-fill");
+                const progressText = document.getElementById("progress-text");
+                const resultsContainer =
+                    document.getElementById("results-container");
+
+                let uploaded = 0;
+                let failed = 0;
+                const results = [];
+
+                for (let i = 0; i < selectedFiles.length; i++) {
+                    const file = selectedFiles[i];
+
+                    try {
+                        const formData = new FormData();
+                        formData.append("image", file);
+
+                        const response = await fetch("/api/files", {
+                            method: "POST",
+                            body: formData,
+                        });
+
+                        const data = await response.json();
+
+                        if (data.success) {
+                            uploaded++;
+                            results.push({ file: file.name, success: true });
+                        } else {
+                            failed++;
+                            results.push({
+                                file: file.name,
+                                success: false,
+                                error: data.message,
+                            });
+                        }
+                    } catch (error) {
+                        failed++;
+                        results.push({
+                            file: file.name,
+                            success: false,
+                            error: error.message,
+                        });
+                    }
+
+                    const progress = ((i + 1) / selectedFiles.length) * 100;
+                    progressFill.style.width = progress + "%";
+                    progressText.textContent = `${i + 1} of ${selectedFiles.length} uploaded`;
+                }
+
+                uploadProgress.style.display = "none";
+                uploadResults.style.display = "block";
+
+                resultsContainer.innerHTML = `
+                    <div class="results-summary">
+                        <p class="success-count">✅ Successfully uploaded: ${uploaded}</p>
+                        ${failed > 0 ? `<p class="error-count">❌ Failed: ${failed}</p>` : ""}
+                    </div>
+                <div class="results-list">
+                    ${results
+                        .map(
+                            (result) => `
+                        <div class="result-item ${result.success ? "success" : "error"}">
+                            <span class="result-icon">${result.success ? "✅" : "❌"}</span>
+                            <span class="result-name">${result.file}</span>
+                            ${!result.success ? `<span class="result-error">${result.error}</span>` : ""}
+                        </div>
+                    `,
+                        )
+                        .join("")}
+                </div>
+            `;
+
+                selectedFiles = [];
+            });
+
+            document
+                .getElementById("upload-more-btn")
+                .addEventListener("click", () => {
+                    uploadResults.style.display = "none";
+                    dropZone.style.display = "flex";
+                });
+
+            function formatFileSize(bytes) {
+                if (bytes === 0) return "0 Bytes";
+                const k = 1024;
+                const sizes = ["Bytes", "KB", "MB", "GB"];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return (
+                    Math.round((bytes / Math.pow(k, i)) * 100) / 100 +
+                    " " +
+                    sizes[i]
+                );
+            }
+
+            function showNotification(message, type) {
+                const notification = document.createElement("div");
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background: ${type === "error" ? "#f44336" : "#4CAF50"};
+                color: white;
+                border-radius: 5px;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.style.animation = "slideOut 0.3s ease";
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+        </script>
+
+        <style>
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        </style>
+    </body>
+</html>

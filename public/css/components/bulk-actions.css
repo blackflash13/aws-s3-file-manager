@@ -1,0 +1,50 @@
+/* Bulk Actions Bar */
+.bulk-actions {
+    background: var(--card-background);
+    padding: 15px 20px;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: slideDown 0.3s ease;
+    border-left: 4px solid var(--secondary-color);
+}
+
+.bulk-actions-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.bulk-actions-right {
+    display: flex;
+    gap: 10px;
+}
+
+.select-all-checkbox {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--primary-color);
+}
+
+.select-all-checkbox:indeterminate {
+    accent-color: var(--secondary-color);
+}
+
+.select-all-checkbox + label {
+    cursor: pointer;
+    font-weight: 500;
+    user-select: none;
+}
+
+.selected-count {
+    color: var(--text-light);
+    font-size: 14px;
+    padding: 5px 12px;
+    background: var(--background-color);
+    border-radius: 15px;
+    font-weight: 500;
+}

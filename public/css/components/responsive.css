@@ -1,0 +1,220 @@
+/* Tablet (768px and below) */
+@media (max-width: 768px) {
+    /* Header */
+    header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+
+    nav {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Gallery */
+    .gallery {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .image-content {
+        height: 200px;
+    }
+
+    /* Preview */
+    .preview-container {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+
+    /* Modal */
+    .modal-content {
+        padding: 20px;
+    }
+
+    /* Upload Section */
+    .upload-section {
+        padding: 20px;
+    }
+
+    .drop-zone {
+        padding: 40px 15px;
+    }
+
+    .upload-icon {
+        font-size: 40px;
+    }
+
+    .drop-zone h2 {
+        font-size: 18px;
+    }
+
+    /* Bulk Actions */
+    .bulk-actions {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .bulk-actions-left,
+    .bulk-actions-right {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .bulk-actions-right {
+        flex-direction: column;
+    }
+
+    .bulk-actions-right .btn {
+        width: 100%;
+    }
+
+    /* Pagination */
+    .pagination-container {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .page-numbers {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        margin-top: 10px;
+    }
+
+    #prev-page-btn,
+    #next-page-btn {
+        min-width: 80px;
+        font-size: 13px;
+    }
+
+    /* Lightbox */
+    .lightbox-close {
+        width: 40px;
+        height: 40px;
+        font-size: 24px;
+        top: 10px;
+        right: 10px;
+    }
+
+    .lightbox-nav {
+        width: 50px;
+        height: 50px;
+        font-size: 32px;
+        line-height: 50px;
+    }
+
+    .lightbox-prev {
+        left: 10px;
+    }
+
+    .lightbox-next {
+        right: 10px;
+    }
+
+    .lightbox-content {
+        max-width: 95vw;
+        max-height: 95vh;
+    }
+
+    .lightbox-content img {
+        max-height: 75vh;
+    }
+}
+
+/* Mobile (480px and below) */
+@media (max-width: 480px) {
+    /* Container */
+    .container {
+        padding: 10px;
+    }
+
+    /* Header */
+    header {
+        padding: 15px 20px;
+    }
+
+    /* Gallery */
+    .gallery {
+        grid-template-columns: 1fr;
+    }
+
+    /* Preview */
+    .preview-container {
+        grid-template-columns: 1fr;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    /* Modal */
+    .modal-content {
+        width: 95%;
+        padding: 20px 15px;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+    }
+
+    .modal-actions .btn {
+        width: 100%;
+    }
+
+    /* Upload Actions */
+    .upload-actions,
+    .result-actions {
+        flex-direction: column;
+    }
+
+    .upload-actions .btn,
+    .result-actions .btn,
+    .result-actions a {
+        width: 100%;
+    }
+
+    /* Bulk Actions */
+    .bulk-actions-left {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    /* Image Count */
+    .image-count {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+
+    .image-count .btn-small {
+        width: 100%;
+    }
+
+    /* Pagination */
+    .page-btn {
+        min-width: 35px;
+        height: 35px;
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+
+    #prev-page-btn,
+    #next-page-btn {
+        min-width: 70px;
+        padding: 8px 12px;
+    }
+
+    /* Lightbox */
+    .lightbox-nav {
+        width: 40px;
+        height: 40px;
+        font-size: 28px;
+        line-height: 40px;
+    }
+}
